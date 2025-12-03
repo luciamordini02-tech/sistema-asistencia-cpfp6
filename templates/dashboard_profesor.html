@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Profesor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-speedometer2"></i> Mis Cursos</h2>
+        <p class="text-muted">Seleccione un curso para cargar la asistencia</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title">Cursos Activos</h5>
+                        <h2 class="mb-0">{{ cursos|length }}</h2>
+                    </div>
+                    <i class="bi bi-book" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title">Asistencias Hoy</h5>
+                        <h2 class="mb-0">{{ asistencias_hoy }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if cursos %}
+<div class="row">
+    {% for curso in cursos %}
+    <div class="col-md-6 col-lg-4 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-book text-primary"></i> {{ curso.nombre }}
+                </h5>
+                <p class="text-muted mb-2">
+                    <small><strong>Código:</strong> {{ curso.codigo }}</small>
+                </p>
+                {% if curso.descripcion %}
+                <p class="card-text">{{ curso.descripcion[:100] }}{% if curso.descripcion|length > 100 %}...{% endif %}</p>
+                {% endif %}
+                <p class="text-muted mb-3">
+                    <small>
+                        <i class="bi bi-people"></i> 
+                        {{ curso.alumnos|length }} alumno(s) asignado(s)
+                    </small>
+                </p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('routes.cargar_asistencia', curso_id=curso.id) }}" 
+                   class="btn btn-primary w-100">
+                    <i class="bi bi-clipboard-check"></i> Cargar Asistencia
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No tiene cursos asignados. Contacte al administrador.
+</div>
+{% endif %}
+{% endblock %}
+
+

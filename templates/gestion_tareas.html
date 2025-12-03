@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Tareas{% endblock %}
+
+{% block content %}
+<section class="tasks-page">
+    <div class="tasks-header">
+        <div>
+            <div class="tasks-header-title">
+                <i class="bi bi-kanban"></i> Gestión de Tareas
+            </div>
+            <div class="tasks-header-subtitle">
+                Organiza las tareas de los cursos, controla los plazos y facilita el seguimiento para profesores y administradores.
+            </div>
+        </div>
+        <div class="tasks-header-actions">
+            <div class="tasks-search">
+                <input type="search" class="form-control" placeholder="Buscar tareas por curso, título…">
+            </div>
+            <a href="#" class="btn btn-light">
+                <i class="bi bi-funnel"></i> Filtros
+            </a>
+            <a href="#" class="btn btn-warning">
+                <i class="bi bi-kanban"></i> Vista Kanban
+            </a>
+            <a href="#" class="btn btn-success">
+                <i class="bi bi-plus-lg"></i> Nueva tarea
+            </a>
+        </div>
+    </div>
+
+    {# Ejemplo visual de tarjetas de tareas. Más adelante se pueden reemplazar por datos reales desde la base de datos. #}
+    <div class="tasks-grid">
+        <article class="task-card">
+            <header class="task-card-header">
+                <div>
+                    <h3 class="task-title">Trabajo Práctico 1 - Base de Datos</h3>
+                    <div class="task-meta">Curso: 4°A Informática</div>
+                </div>
+                <span class="task-chip due-soon">
+                    <i class="bi bi-clock-history"></i> Vence en 2 días
+                </span>
+            </header>
+            <p class="task-meta">
+                Entrega en Classroom. Incluir modelo entidad‑relación y normalización hasta 3FN.
+            </p>
+            <footer class="task-footer">
+                <span><i class="bi bi-people"></i> 28 alumnos</span>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm">Ver detalles</button>
+                </div>
+            </footer>
+        </article>
+
+        <article class="task-card">
+            <header class="task-card-header">
+                <div>
+                    <h3 class="task-title">Evaluación Diagnóstica - Lengua</h3>
+                    <div class="task-meta">Curso: 1°B Lengua y Literatura</div>
+                </div>
+                <span class="task-chip overdue">
+                    <i class="bi bi-exclamation-triangle"></i> Vencida
+                </span>
+            </header>
+            <p class="task-meta">
+                Cargar resultados en el sistema y adjuntar archivo con observaciones generales.
+            </p>
+            <footer class="task-footer">
+                <span><i class="bi bi-people"></i> 32 alumnos</span>
+                <div>
+                    <button class="btn btn-outline-danger btn-sm">Reprogramar</button>
+                </div>
+            </footer>
+        </article>
+
+        <article class="task-card">
+            <header class="task-card-header">
+                <div>
+                    <h3 class="task-title">Proyecto Integrador Trimestre 1</h3>
+                    <div class="task-meta">Curso: 3°C Ciencias Sociales</div>
+                </div>
+                <span class="task-chip completed">
+                    <i class="bi bi-check-circle"></i> Completada
+                </span>
+            </header>
+            <p class="task-meta">
+                Revisar entregas finales y registrar calificaciones en el sistema institucional.
+            </p>
+            <footer class="task-footer">
+                <span><i class="bi bi-people"></i> 25 alumnos</span>
+                <div>
+                    <button class="btn btn-outline-secondary btn-sm">Ver histórico</button>
+                </div>
+            </footer>
+        </article>
+    </div>
+
+    <div class="tasks-empty">
+        <p class="mb-2">
+            <i class="bi bi-info-circle"></i>
+            Esta es una vista de ejemplo. Luego podrás conectar estas tarjetas con las tareas reales de tu base de datos.
+        </p>
+        <small>Puedes duplicar este diseño para profesores (dashboard del profesor) o para tareas específicas por curso.</small>
+    </div>
+</section>
+{% endblock %}
+
+

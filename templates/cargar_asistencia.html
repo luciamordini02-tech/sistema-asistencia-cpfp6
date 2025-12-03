@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Cargar Asistencia - {{ curso.nombre }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-clipboard-check"></i> Cargar Asistencia</h2>
+        <p class="text-muted">Curso: <strong>{{ curso.nombre }}</strong> ({{ curso.codigo }})</p>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('routes.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<form method="POST" id="asistenciaForm">
+    {{ form.hidden_tag() }}
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <label for="{{ form.fecha.id }}" class="form-label">
+                        <i class="bi bi-calendar"></i> Fecha de Asistencia
+                    </label>
+                    {{ form.fecha(class="form-control date-picker", type="date", required=true) }}
+                    {% if form.fecha.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.fecha.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> Haz clic en el campo para abrir el calendario
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-people"></i> Lista de Alumnos
+                <span class="badge bg-light text-dark ms-2">{{ alumnos|length }} alumno(s)</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th width="50">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selectAll">
+                                    <label class="form-check-label" for="selectAll">
+                                        Todos
+                                    </label>
+                                </div>
+                            </th>
+                            <th>DNI</th>
+                            <th>Apellido</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alumno in alumnos %}
+                        <tr>
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input asistencia-checkbox" 
+                                           type="checkbox" 
+                                           name="asistencia" 
+                                           value="asistencia_{{ alumno.id }}"
+                                           id="asistencia_{{ alumno.id }}"
+                                           {% if asistencias_dia.get(alumno.id) and asistencias_dia[alumno.id].presente %}checked{% endif %}>
+                                </div>
+                            </td>
+                            <td>{{ alumno.dni }}</td>
+                            <td>{{ alumno.apellido }}</td>
+                            <td>{{ alumno.nombre }}</td>
+                            <td>
+                                {% if asistencias_dia.get(alumno.id) %}
+                                    {% if asistencias_dia[alumno.id].presente %}
+                                        <span class="badge bg-success">Presente</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Ausente</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-secondary">Sin registro</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <label for="observaciones" class="form-label">
+                    <i class="bi bi-chat-left-text"></i> Observaciones (opcional)
+                </label>
+                <textarea class="form-control" 
+                          id="observaciones" 
+                          name="observaciones" 
+                          rows="3" 
+                          placeholder="Agregar observaciones sobre la asistencia..."></textarea>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted">
+                        <span id="presentes-count">0</span> presente(s) seleccionado(s)
+                    </span>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-outline-secondary me-2" onclick="marcarTodos(false)">
+                        <i class="bi bi-x-circle"></i> Marcar Todos Ausentes
+                    </button>
+                    <button type="button" class="btn btn-outline-success me-2" onclick="marcarTodos(true)">
+                        <i class="bi bi-check-circle"></i> Marcar Todos Presentes
+                    </button>
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Contador de presentes
+    function updateCount() {
+        const checked = document.querySelectorAll('.asistencia-checkbox:checked').length;
+        document.getElementById('presentes-count').textContent = checked;
+    }
+
+    // Seleccionar todos
+    document.getElementById('selectAll').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.asistencia-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        updateCount();
+    });
+
+    // Actualizar contador cuando cambia cualquier checkbox
+    document.querySelectorAll('.asistencia-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateCount);
+    });
+
+    // Funciones para marcar todos presentes/ausentes
+    function marcarTodos(presente) {
+        document.querySelectorAll('.asistencia-checkbox').forEach(cb => {
+            cb.checked = presente;
+        });
+        document.getElementById('selectAll').checked = presente;
+        updateCount();
+    }
+
+    // Inicializar contador
+    updateCount();
+</script>
+{% endblock %}
+
+

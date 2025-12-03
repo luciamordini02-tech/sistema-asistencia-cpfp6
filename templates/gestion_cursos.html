@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Cursos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-book"></i> Gestión de Cursos</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Nuevo Curso</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.nombre.label(class="form-label") }}
+                        {{ form.nombre(class="form-control") }}
+                        {% if form.nombre.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.nombre.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.codigo.label(class="form-label") }}
+                        {{ form.codigo(class="form-control") }}
+                        {% if form.codigo.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.codigo.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.descripcion.label(class="form-label") }}
+                        {{ form.descripcion(class="form-control", rows="3") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.profesor_id.label(class="form-label") }}
+                        {{ form.profesor_id(class="form-select") }}
+                        {% if form.profesor_id.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.profesor_id.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary w-100") }}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list"></i> Lista de Cursos</h5>
+            </div>
+            <div class="card-body">
+                {% if cursos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Profesor</th>
+                                <th>Alumnos</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for curso in cursos %}
+                            <tr>
+                                <td><strong>{{ curso.codigo }}</strong></td>
+                                <td>{{ curso.nombre }}</td>
+                                <td>{{ curso.profesor.nombre }} {{ curso.profesor.apellido }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ curso.alumnos|length }}</span>
+                                </td>
+                                <td>
+                                    {% if curso.activo %}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('routes.editar_curso', curso_id=curso.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if curso.activo %}
+                                    <form method="POST" 
+                                          action="{{ url_for('routes.eliminar_curso', curso_id=curso.id) }}" 
+                                          class="d-inline"
+                                          onsubmit="return confirm('¿Está seguro de desactivar este curso?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Desactivar">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No hay cursos registrados.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

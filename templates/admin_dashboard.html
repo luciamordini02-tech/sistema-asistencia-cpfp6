@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Administrador{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-speedometer2"></i> Panel de Administración</h2>
+        <p class="text-muted">Resumen general del sistema</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Cursos Activos</h6>
+                        <h2 class="mb-0">{{ total_cursos }}</h2>
+                    </div>
+                    <i class="bi bi-book" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('routes.gestion_cursos') }}" class="text-white text-decoration-none">
+                    Ver todos <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Alumnos Activos</h6>
+                        <h2 class="mb-0">{{ total_alumnos }}</h2>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('routes.gestion_alumnos') }}" class="text-white text-decoration-none">
+                    Ver todos <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Profesores</h6>
+                        <h2 class="mb-0">{{ total_profesores }}</h2>
+                    </div>
+                    <i class="bi bi-person-badge" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('routes.gestion_usuarios') }}" class="text-white text-decoration-none">
+                    Ver todos <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Asistencias Hoy</h6>
+                        <h2 class="mb-0">{{ asistencias_hoy }}</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-book"></i> Cursos Recientes</h5>
+            </div>
+            <div class="card-body">
+                {% if cursos_recientes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Profesor</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for curso in cursos_recientes %}
+                            <tr>
+                                <td>{{ curso.codigo }}</td>
+                                <td>{{ curso.nombre }}</td>
+                                <td>{{ curso.profesor.nombre }} {{ curso.profesor.apellido }}</td>
+                                <td>{{ curso.fecha_creacion.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    <a href="{{ url_for('routes.editar_curso', curso_id=curso.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No hay cursos registrados.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('routes.gestion_cursos') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear Nuevo Curso
+                    </a>
+                    <a href="{{ url_for('routes.gestion_alumnos') }}" class="btn btn-success">
+                        <i class="bi bi-person-plus"></i> Agregar Alumno
+                    </a>
+                    <a href="{{ url_for('routes.asignar_alumno_curso') }}" class="btn btn-info">
+                        <i class="bi bi-link-45deg"></i> Asignar Alumno a Curso
+                    </a>
+                    <a href="{{ url_for('routes.gestion_usuarios') }}" class="btn btn-warning">
+                        <i class="bi bi-person-gear"></i> Gestionar Usuarios
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
