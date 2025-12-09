@@ -34,6 +34,12 @@ instance/
 .env
 .env.local
 
+# Google Cloud Credentials (NUNCA subir a Git)
+credentials.json
+*.json
+!package.json
+!package-lock.json
+
 # IDE
 .vscode/
 .idea/

@@ -154,7 +154,11 @@ git push -u origin main
 
 En la sección **"Environment Variables"**, añade:
 
-#### Variables Obligatorias:
+#### Crear Cuenta en Render
+
+1. Ve a [Render](https://render.com)
+2. Regístrate con tu cuenta de GitHub
+3. Autoriza el acceso a tus repositorios
 
 1. **SECRET_KEY**
    - Genera una clave segura:
@@ -253,6 +257,240 @@ python init_db.py
 - Revisa los logs en Render
 - Verifica que `gunicorn` esté instalado
 - Verifica que el comando de inicio sea correcto
+
+---
+
+## 📊 Análisis Detallado de Logs de Render
+
+### Cómo Acceder a los Logs
+
+1. **En el Dashboard de Render:**
+   - Ve a tu servicio web (`sistema-asistencia-cpfp6`)
+   - Haz clic en la pestaña **"Logs"** en la parte superior
+   - Los logs se muestran en tiempo real
+
+2. **Tipos de Logs:**
+   - **Build Logs**: Se muestran durante el proceso de construcción
+   - **Runtime Logs**: Se muestran cuando la aplicación está ejecutándose
+
+### Análisis de Logs por Fase
+
+#### 🔨 Fase 1: Build Logs (Construcción)
+
+**Qué buscar:**
+
+1. **Instalación de dependencias:**
+   ```
+   ✅ ÉXITO: "Successfully installed flask-3.0.0 gunicorn-21.2.0..."
+   ❌ ERROR: "ERROR: Could not find a version that satisfies the requirement..."
+   ```
+   - **Causa raíz**: Versión de Python incompatible o dependencia mal escrita en `requirements.txt`
+   - **Solución**: Verifica `requirements.txt` y la versión de Python configurada
+
+2. **Errores de compilación:**
+   ```
+   ❌ ERROR: "error: Microsoft Visual C++ 14.0 or greater is required"
+   ```
+   - **Causa raíz**: Dependencia que requiere compilación (poco común en Render)
+   - **Solución**: Usa versiones precompiladas o wheels
+
+3. **Problemas con archivos:**
+   ```
+   ❌ ERROR: "FileNotFoundError: [Errno 2] No such file or directory"
+   ```
+   - **Causa raíz**: Archivo faltante en el repositorio
+   - **Solución**: Verifica que todos los archivos necesarios estén en Git
+
+#### 🚀 Fase 2: Runtime Logs (Ejecución)
+
+**Qué buscar:**
+
+1. **Inicio de la aplicación:**
+   ```
+   ✅ ÉXITO: "[INFO] Starting gunicorn 21.2.0"
+   ✅ ÉXITO: "[INFO] Listening at: http://0.0.0.0:10000"
+   ✅ ÉXITO: "[INFO] Booting worker with pid: X"
+   ```
+
+2. **Errores de importación:**
+   ```
+   ❌ ERROR: "ModuleNotFoundError: No module named 'flask'"
+   ```
+   - **Causa raíz**: Dependencias no instaladas correctamente
+   - **Solución**: Verifica `requirements.txt` y el comando de build
+
+3. **Errores de configuración:**
+   ```
+   ❌ ERROR: "KeyError: 'SECRET_KEY'"
+   ❌ ERROR: "GOOGLE_CREDENTIALS_JSON no está configurado"
+   ```
+   - **Causa raíz**: Variable de entorno faltante o mal configurada
+   - **Solución**: 
+     - Ve a **"Environment"** en Render
+     - Verifica que todas las variables estén configuradas
+     - Asegúrate de que los valores sean correctos (sin espacios extra)
+
+4. **Errores de conexión a Google Sheets:**
+   ```
+   ❌ ERROR: "google.auth.exceptions.RefreshError"
+   ❌ ERROR: "gspread.exceptions.APIError: 403"
+   ```
+   - **Causa raíz**: 
+     - Credenciales JSON mal formateadas
+     - Spreadsheet no compartido con la cuenta de servicio
+     - Permisos insuficientes
+   - **Solución**:
+     - Verifica que `GOOGLE_CREDENTIALS_JSON` sea un JSON válido completo
+     - Comparte el Google Sheet con el email de la cuenta de servicio
+     - Verifica permisos de "Editor"
+
+5. **Errores de base de datos:**
+   ```
+   ❌ ERROR: "sqlalchemy.exc.OperationalError: (psycopg2.OperationalError)"
+   ❌ ERROR: "could not connect to server"
+   ```
+   - **Causa raíz**: 
+     - `DATABASE_URL` incorrecta o no configurada
+     - Base de datos no accesible desde el servicio web
+   - **Solución**:
+     - Verifica `DATABASE_URL` en variables de entorno
+     - Si usas PostgreSQL en Render, asegúrate de que el servicio web esté en el mismo grupo
+
+6. **Errores de puerto:**
+   ```
+   ❌ ERROR: "Address already in use"
+   ❌ ERROR: "Connection refused"
+   ```
+   - **Causa raíz**: Puerto incorrecto o conflicto
+   - **Solución**: Render usa automáticamente el puerto `10000`, no lo configures manualmente
+
+7. **Errores de aplicación Flask:**
+   ```
+   ❌ ERROR: "AttributeError: 'NoneType' object has no attribute..."
+   ❌ ERROR: "KeyError: 'user_id'"
+   ```
+   - **Causa raíz**: Error en el código de la aplicación
+   - **Solución**: 
+     - Revisa el stack trace completo en los logs
+     - Identifica la línea de código que causa el error
+     - Corrige el código y haz push a GitHub
+
+### 🔍 Guía de Análisis Paso a Paso
+
+#### Paso 1: Identificar el Tipo de Error
+
+Busca palabras clave en los logs:
+- `ERROR`, `FATAL`, `Exception`, `Traceback`
+- `ModuleNotFoundError`, `ImportError`
+- `KeyError`, `AttributeError`
+- `OperationalError`, `ConnectionError`
+- `403`, `404`, `500` (códigos HTTP)
+
+#### Paso 2: Localizar el Stack Trace
+
+Cuando veas un error, busca el **stack trace completo**:
+```
+Traceback (most recent call last):
+  File "/opt/render/project/src/app.py", line X, in <function>
+    ...
+  File "/opt/render/project/src/routes.py", line Y, in <function>
+    ...
+Error: [mensaje específico del error]
+```
+
+**Análisis:**
+- La última línea muestra el error real
+- Las líneas anteriores muestran dónde se originó
+- Identifica el archivo y número de línea
+
+#### Paso 3: Verificar Variables de Entorno
+
+Si el error menciona variables de entorno:
+1. Ve a **"Environment"** en Render
+2. Verifica que existan todas las variables necesarias:
+   - `SECRET_KEY`
+   - `GOOGLE_CREDENTIALS_JSON`
+   - `GOOGLE_SPREADSHEET_ID`
+   - `SESSION_COOKIE_SECURE`
+   - `PYTHON_VERSION` (opcional pero recomendado)
+
+#### Paso 4: Verificar el Comando de Inicio
+
+En los logs, busca la línea que muestra el comando ejecutado:
+```
+✅ Correcto: "gunicorn app:app"
+❌ Incorrecto: "python app.py" (no funciona en producción)
+```
+
+#### Paso 5: Verificar el Estado del Servicio
+
+En el dashboard de Render, verifica:
+- **Status**: Debe ser "Live" (verde)
+- **Health**: Debe mostrar "Healthy"
+- Si está en "Build failed" o "Deploy failed", revisa los Build Logs
+
+### 📋 Checklist de Diagnóstico
+
+Cuando analices los logs, verifica:
+
+- [ ] **Build completado exitosamente**
+  - Busca: "Build successful" o "Build completed"
+  
+- [ ] **Todas las dependencias instaladas**
+  - Busca: "Successfully installed" seguido de la lista de paquetes
+  
+- [ ] **Gunicorn iniciado correctamente**
+  - Busca: "Starting gunicorn" y "Booting worker"
+  
+- [ ] **Aplicación escuchando en el puerto**
+  - Busca: "Listening at: http://0.0.0.0:10000"
+  
+- [ ] **Sin errores de importación**
+  - No debe haber: "ModuleNotFoundError" o "ImportError"
+  
+- [ ] **Variables de entorno cargadas**
+  - No debe haber: "KeyError" relacionado con variables de entorno
+  
+- [ ] **Conexión a Google Sheets exitosa**
+  - No debe haber: "403", "401", o errores de autenticación
+  
+- [ ] **Sin errores de base de datos**
+  - No debe haber: "OperationalError" o "Connection refused"
+
+### 🎯 Errores Comunes y Sus Causas Raíz
+
+| Error en Logs | Causa Raíz | Solución |
+|--------------|------------|----------|
+| `ModuleNotFoundError: No module named 'X'` | Dependencia faltante en `requirements.txt` | Agregar `X==versión` a `requirements.txt` |
+| `KeyError: 'SECRET_KEY'` | Variable de entorno no configurada | Configurar en Render Dashboard > Environment |
+| `gspread.exceptions.APIError: 403` | Permisos insuficientes en Google Sheet | Compartir Sheet con cuenta de servicio |
+| `google.auth.exceptions.RefreshError` | JSON de credenciales inválido | Verificar formato completo del JSON |
+| `sqlalchemy.exc.OperationalError` | `DATABASE_URL` incorrecta | Verificar connection string en variables de entorno |
+| `Address already in use` | Puerto configurado manualmente | Eliminar configuración de puerto (Render lo maneja) |
+| `Build failed` | Error en `requirements.txt` o código | Revisar Build Logs para detalles específicos |
+
+### 💡 Consejos para Análisis Efectivo
+
+1. **Usa filtros en los logs:**
+   - Render permite filtrar por nivel (ERROR, WARN, INFO)
+   - Usa Ctrl+F para buscar palabras clave específicas
+
+2. **Revisa logs completos:**
+   - No solo la última línea, revisa el contexto completo
+   - Los errores pueden tener múltiples causas encadenadas
+
+3. **Compara con logs anteriores:**
+   - Si funcionaba antes, compara qué cambió
+   - Revisa el historial de despliegues
+
+4. **Prueba localmente primero:**
+   - Si puedes reproducir el error localmente, es más fácil depurar
+   - Usa las mismas variables de entorno que en producción
+
+5. **Documenta los errores:**
+   - Copia el stack trace completo
+   - Anota qué variables de entorno están configuradas (sin valores sensibles)
+   - Guarda la fecha y hora del error
 
 ---
 
